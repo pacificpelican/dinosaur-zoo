@@ -20,6 +20,8 @@ On shared hosting, account sign-in also requires working PHP sessions and browse
 
 An optional `.sessions` directory in the project can be tried before the system temporary directory by setting `session.allow_webroot_fallback` to `true` in `config.local.php`. **Enable this only after verifying that the web server denies all access to that directory.** The game writes an Apache `.htaccess` deny rule, but it does not protect servers that ignore `.htaccess` (including PHP's built-in server); configure equivalent server-level protection if needed. Never serve session files publicly.
 
+If PHP's built-in stale-session cleanup is disabled, the game tries to enable it for these installation-specific directories. In that case, PHP samples session starts using `session.gc_divisor` (for example, 1 in 1,000 starts with a divisor of 1000). It uses `session.gc_maxlifetime` (seconds) to decide when a file is stale. Cleanup depends on traffic; the game does not change cleanup for the PHP-configured default directory or non-file handlers.
+
 ## Play
 
 - Buy admission at the gate (box office, 9 am to 9 pm), then explore. A day is about 5 minutes open; the night fast-forwards. Sleep at Hotel Cretaceous (outside the gate) to skip to morning.

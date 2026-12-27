@@ -40,7 +40,17 @@ function zooStartSession(string $projectRoot, bool $allowWebrootFallback = false
                     continue;
                 }
             }
-            if (@session_save_path($resolved) !== false && @session_start()) return true;
+            if (@session_save_path($resolved) !== false) {
+                $gcProbability = ini_get('session.gc_probability');
+                // Host cleanup jobs may not cover installation-specific directories.
+                $enabledGc = false;
+                if ($gcProbability !== false && (int)$gcProbability === 0) {
+                    $enabledGc = ini_set('session.gc_probability', '1') !== false;
+                    if (!$enabledGc) error_log('Zoo API: could not enable cleanup for the custom PHP session directory.');
+                }
+                if (@session_start()) return true;
+                if ($enabledGc) ini_set('session.gc_probability', $gcProbability);
+            }
             error_log('Zoo API: a custom PHP session directory could not be used.');
         }
         @session_save_path($defaultPath);
